@@ -7,6 +7,7 @@
     "DEMO_MODE_TIPS": "这个网站正在演示模式下运行"
   },
   "Stats": {
+    "unavailable": "统计信息暂时不可用。",
     "title": "统计信息",
     "size": "数据库大小: {size}",
     "total_count": "收录数量: {total_count}",

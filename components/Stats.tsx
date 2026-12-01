@@ -9,9 +9,15 @@ import { formatByteSize, formatDate } from "@/utils";
 async function StatsCard() {
   const t = await getTranslations();
 
-  const { data } = await apiFetch("/api/stats", {
+  const response = await apiFetch("/api/stats", {
     next: { revalidate: 60 },
-  });
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+  const data = response?.data;
+
+  if (!data) {
+    return <span>{t("Stats.unavailable")}</span>;
+  }
 
   return (
     <div className="text-xs text-foreground-600">
@@ -23,14 +29,16 @@ async function StatsCard() {
             total_count: data.total_count.toLocaleString(),
           })}
         </li>
-        <li>
-          {t("Stats.updated_at", {
-            updated_at: formatDate(
-              data.updated_at,
-              t("COMMON.DATE_FORMAT_SHORT"),
-            ),
-          })}
-        </li>
+        {data.updated_at != null && (
+          <li>
+            {t("Stats.updated_at", {
+              updated_at: formatDate(
+                data.updated_at,
+                t("COMMON.DATE_FORMAT_SHORT"),
+              ),
+            })}
+          </li>
+        )}
       </ul>
     </div>
   );

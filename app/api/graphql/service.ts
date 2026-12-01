@@ -375,7 +375,7 @@ export async function statsInfo() {
   try {
     const sql = `
 WITH db_size AS (
-  SELECT pg_database_size('bitmagnet') AS size
+  SELECT pg_database_size(current_database()) AS size
 ),
 torrent_count AS (
   SELECT COUNT(*) AS total_count FROM torrents
@@ -391,17 +391,16 @@ SELECT
   latest_torrent.created_at as updated_at,
   torrent_count.total_count,
   encode(latest_torrent.info_hash, 'hex') AS latest_torrent_hash,
-  json_build_object(
+  CASE WHEN latest_torrent.info_hash IS NOT NULL THEN json_build_object(
     'hash', encode(latest_torrent.info_hash, 'hex'),
     'name', latest_torrent.name,
     'size', latest_torrent.size,
     'created_at', latest_torrent.created_at,
     'updated_at', latest_torrent.updated_at
-  ) AS latest_torrent
-FROM 
-  db_size,
-  torrent_count,
-  latest_torrent;
+  ) END AS latest_torrent
+FROM db_size
+CROSS JOIN torrent_count
+LEFT JOIN latest_torrent ON TRUE;
     `;
 
     const { rows } = await query(sql, []);
@@ -413,16 +412,20 @@ FROM
 
     return {
       ...data,
-      updated_at: Math.floor(new Date(data.updated_at).getTime() / 1000),
-      latest_torrent: {
-        ...data.latest_torrent,
-        created_at: Math.floor(
-          new Date(data.latest_torrent.created_at).getTime() / 1000,
-        ),
-        updated_at: Math.floor(
-          new Date(data.latest_torrent.updated_at).getTime() / 1000,
-        ),
-      },
+      updated_at: data.updated_at
+        ? Math.floor(new Date(data.updated_at).getTime() / 1000)
+        : null,
+      latest_torrent: data.latest_torrent
+        ? {
+            ...data.latest_torrent,
+            created_at: Math.floor(
+              new Date(data.latest_torrent.created_at).getTime() / 1000,
+            ),
+            updated_at: Math.floor(
+              new Date(data.latest_torrent.updated_at).getTime() / 1000,
+            ),
+          }
+        : null,
     };
   } catch (error) {
     console.error("Error in statsInfo resolver:", error);

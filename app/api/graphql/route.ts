@@ -55,7 +55,7 @@ const typeDefs = gql`
   type statsInfoResult {
     size: String!
     total_count: Int!
-    updated_at: Int!
+    updated_at: Int
     latest_torrent_hash: String
     latest_torrent: Torrent
   }

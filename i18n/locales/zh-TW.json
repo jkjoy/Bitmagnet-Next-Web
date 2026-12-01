@@ -7,6 +7,7 @@
     "DEMO_MODE_TIPS": "這個網站正在演示模式下運行"
   },
   "Stats": {
+    "unavailable": "統計資訊暫時無法使用。",
     "title": "統計資訊",
     "size": "資料庫大小: {size}",
     "total_count": "收錄數量: {total_count}",
