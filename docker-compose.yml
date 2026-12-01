@@ -2,13 +2,14 @@ version: "3"
 
 services:
   bitmagnet-next-web:
-    image: journey0ad/bitmagnet-next-web:latest
+    image: ghcr.io/jkjoy/bitmagnet-next-web:latest
     container_name: bitmagnet-next-web
     ports:
       - "3000:3000"
     restart: unless-stopped
     environment:
       - POSTGRES_DB_URL=postgres://postgres:postgres@postgres:5432/bitmagnet
+      - "SITE_NAME=${SITE_NAME:-Bitmagnet Next Web}"
       # - POSTGRES_HOST=postgres
       # - POSTGRES_PASSWORD=postgres
     depends_on:

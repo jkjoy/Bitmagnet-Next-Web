@@ -18,6 +18,10 @@ A more modern magnet search website program, developed using [Next.js 14](https:
 
 The most convenient way to deploy is using Docker Compose. Refer to the [docker-compose.yml](./docker-compose.yml)
 
+Set `SITE_NAME="My Magnet Search"` in the `.env` file next to the Compose file, then run `docker compose up -d` to create or update the container. The name appears on the home page and in browser tabs. The default is `Bitmagnet Next Web`.
+
+Pushes to `main` automatically publish `ghcr.io/jkjoy/bitmagnet-next-web:latest`. Version tags such as `v1.0.0` publish an image with the same tag. If the package is private, sign in to GHCR before pulling the image.
+
 ### Running with docker run
 
 If not using Docker Compose, you can run each container separately using the following commands:
@@ -59,7 +63,8 @@ docker run -d \
   --link bitmagnet-postgres:postgres \
   -p 3000:3000 \
   -e POSTGRES_DB_URL=postgres://postgres:postgres@postgres:5432/bitmagnet \
-  journey0ad/bitmagnet-next-web:latest
+  -e 'SITE_NAME=My Magnet Search' \
+  ghcr.io/jkjoy/bitmagnet-next-web:latest
 ```
 
 ### Full-Text Search Optimization

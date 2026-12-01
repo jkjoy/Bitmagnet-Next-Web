@@ -4,10 +4,9 @@ import clsx from "clsx";
 import { useState } from "react";
 
 import { MagnetIcon } from "@/components/icons";
-import { siteConfig } from "@/config/site";
 import { $env } from "@/utils";
 
-export const HomeLogo = () => {
+export const HomeLogo = ({ name }: { name: string }) => {
   const [isAnimating, setIsAnimating] = useState(false);
 
   const doClickAnimation = () => {
@@ -29,7 +28,7 @@ export const HomeLogo = () => {
   return (
     <h1
       className="logo"
-      title={siteConfig.name}
+      title={name}
       onPointerDown={() => doClickAnimation()}
     >
       <MagnetIcon
@@ -38,6 +37,7 @@ export const HomeLogo = () => {
           isAnimating && "animate-pop",
         )}
       />
+      <span className="block text-center text-xl font-semibold">{name}</span>
     </h1>
   );
 };

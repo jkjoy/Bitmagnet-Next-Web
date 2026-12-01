@@ -11,16 +11,20 @@ import { fontSans, fontNoto, fontMono } from "@/config/fonts";
 import { DemoMode } from "@/components/DemoMode";
 import { BgEffect } from "@/components/BgEffect";
 
-export const metadata: Metadata = {
-  title: {
-    default: siteConfig.name,
-    template: `%s - ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  icons: {
-    icon: "/favicon.ico",
-  },
-};
+export function generateMetadata(): Metadata {
+  const { name, description } = siteConfig;
+
+  return {
+    title: {
+      default: name,
+      template: `%s - ${name}`,
+    },
+    description,
+    icons: {
+      icon: "/favicon.ico",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

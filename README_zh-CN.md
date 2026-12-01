@@ -18,6 +18,10 @@
 
 最方便的部署方式是用 Docker Compose，参考 [docker-compose.yml](./docker-compose.yml) 配置
 
+在 Compose 文件所在目录的 `.env` 中设置 `SITE_NAME="我的磁力搜索"`，再运行 `docker compose up -d` 创建或更新容器。网站名显示在首页和浏览器标签页中。留空时使用 `Bitmagnet Next Web`。
+
+推送到 `main` 后，GitHub Actions 会自动发布 `ghcr.io/jkjoy/bitmagnet-next-web:latest`。推送 `v1.0.0` 这类版本标签会发布同名镜像标签。如果镜像为私有，先登录 GHCR，再拉取镜像。
+
 #### 使用 docker run 运行
 
 如果不使用 Docker Compose，可以使用以下命令分别运行各个容器：
@@ -59,7 +63,8 @@ docker run -d \
   --link bitmagnet-postgres:postgres \
   -p 3000:3000 \
   -e POSTGRES_DB_URL=postgres://postgres:postgres@postgres:5432/bitmagnet \
-  journey0ad/bitmagnet-next-web:latest
+  -e 'SITE_NAME=我的磁力搜索' \
+  ghcr.io/jkjoy/bitmagnet-next-web:latest
 ```
 
 ### 全文搜索优化
