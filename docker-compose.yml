@@ -17,7 +17,7 @@ services:
         condition: service_healthy
 
   bitmagnet:
-    image: ghcr.io/bitmagnet-io/bitmagnet:latest
+    image: ghcr.io/jkjoy/bitmagnet:latest
     container_name: bitmagnet
     ports:
       # API and WebUI port:

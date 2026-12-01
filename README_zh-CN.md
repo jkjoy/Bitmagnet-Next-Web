@@ -51,7 +51,7 @@ docker run -d \
   -p 3334:3334/udp \
   -e POSTGRES_HOST=postgres \
   -e POSTGRES_PASSWORD=postgres \
-  ghcr.io/bitmagnet-io/bitmagnet:latest \
+  ghcr.io/jkjoy/bitmagnet:latest \
   worker run --keys=http_server --keys=queue_server --keys=dht_crawler
 ```
 
