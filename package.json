@@ -11,7 +11,7 @@
 		"@apollo/client": "^3.10.4",
 		"@apollo/server": "^4.10.4",
 		"@as-integrations/next": "^3.0.0",
-		"@nextui-org/react": "^2.4.1",
+		"@nextui-org/react": "2.4.1",
 		"@nextui-org/system": "2.2.1",
 		"@nextui-org/theme": "2.2.5",
 		"@node-rs/jieba": "^1.10.3",

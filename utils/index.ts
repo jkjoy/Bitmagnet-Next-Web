@@ -69,9 +69,6 @@ export function getSizeColor(size: number | string) {
 }
 
 export function parseHighlight(text: string, highlight: string | string[]) {
-  if (!text || !highlight) {
-    return text;
-  }
   const keywords =
     typeof highlight === "string"
       ? [highlight, ...highlight.split(SEARCH_KEYWORD_SPLIT_REGEX)].filter(
@@ -97,23 +94,19 @@ export function parseHighlight(text: string, highlight: string | string[]) {
     });
   }
 
-  // Function to highlight the keywords
-  function highlightKeywords(text: string, keyword: string) {
-    const regex = new RegExp(`(${escapeHtml(keyword)})(?![^<>]*>)`, "gi");
+  const pattern = keywords
+    .filter(Boolean)
+    .map((keyword) => keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+  const parts = pattern ? text.split(new RegExp(`(${pattern})`, "gi")) : [text];
 
-    return text.replace(
-      regex,
-      `<span class="text-red-400 font-bold">$1</span>`,
-    );
-  }
-
-  let highlightedText = text;
-
-  keywords.forEach((keyword) => {
-    highlightedText = highlightKeywords(highlightedText, keyword);
-  });
-
-  return highlightedText;
+  return parts
+    .map((part, index) =>
+      index % 2
+        ? `<span class="text-red-400 font-bold">${escapeHtml(part)}</span>`
+        : escapeHtml(part),
+    )
+    .join("");
 }
 
 export function setClipboard(text: string) {

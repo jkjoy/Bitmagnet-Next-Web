@@ -73,14 +73,17 @@ export function formatTorrent(row: Torrent) {
 }
 
 // Utility functions for query building
-const buildOrderBy = (sortType: keyof typeof orderByMap) => {
-  const orderByMap = {
-    size: "torrents.size DESC",
-    count: "COALESCE(torrents.files_count, 0) DESC",
-    date: "torrents.created_at ASC",
-  };
-
-  return orderByMap[sortType] || "torrents.created_at DESC";
+const buildOrderBy = (sortType?: string | null) => {
+  switch (sortType) {
+    case "size":
+      return "size DESC";
+    case "count":
+      return "COALESCE(files_count, 0) DESC";
+    case "date":
+      return "created_at ASC";
+    default:
+      return null;
+  }
 };
 
 const buildTimeFilter = (filterTime: keyof typeof timeFilterMap) => {
@@ -109,54 +112,54 @@ const buildSizeFilter = (filterSize: keyof typeof sizeFilterMap) => {
   return sizeFilterMap[filterSize] || "";
 };
 
-const QUOTED_KEYWORD_REGEX = /"([^"]+)"/g;
-const extractKeywords = (
-  keyword: string,
-): { keyword: string; required: boolean }[] => {
-  let keywords = [];
-  let match;
+const QUOTED_KEYWORD_REGEX = /"([^"]*)"|“([^”]*)”/g;
+type SearchKeyword = { text: string; quoted: boolean };
 
-  // Extract exact keywords using quotation marks
-  while ((match = QUOTED_KEYWORD_REGEX.exec(keyword)) !== null) {
-    keywords.push({ keyword: match[1], required: true });
-  }
+const extractKeywords = (keyword: string) => {
+  const phrases: SearchKeyword[] = [];
+  const remaining = keyword.replace(
+    QUOTED_KEYWORD_REGEX,
+    (_, straight: string | undefined, curly: string | undefined) => {
+      const phrase = (straight ?? curly ?? "").trim();
 
-  const remainingKeywords = keyword.replace(QUOTED_KEYWORD_REGEX, "");
+      if (phrase) phrases.push({ text: phrase, quoted: true });
 
-  // Extract remaining keywords using regex tokenizer
-  keywords.push(
-    ...remainingKeywords
-      .trim()
-      .split(SEARCH_KEYWORD_SPLIT_REGEX)
-      .map((k) => ({ keyword: k, required: false })),
+      return " ";
+    },
   );
+  const words = remaining
+    .split(SEARCH_KEYWORD_SPLIT_REGEX)
+    .filter((word) => word && !/^\*+$/.test(word));
+  const terms =
+    !phrases.length &&
+    words.length === 1 &&
+    /^[\u3400-\u9fff]{4,}$/.test(words[0])
+      ? jiebaCut(words[0]).map(({ keyword }) => keyword)
+      : words;
 
-  // Use jieba to words segment if input is a full sentence
-  if (keywords.length === 1 && keyword.length >= 4) {
-    keywords.push(...jiebaCut(keyword));
-  }
+  const keywords = [
+    ...phrases,
+    ...terms.map((text) => ({ text, quoted: false })),
+  ];
 
-  // Remove duplicates and filter out keywords shorter than 2 characters to avoid slow SQL queries
-  keywords = Array.from(
-    new Map(keywords.map((k) => [k.keyword, k])).values(),
-  ).filter(({ keyword }) => keyword.trim().length >= 2);
+  return Array.from(
+    new Map(
+      keywords.map((term) => [`${term.quoted}:${term.text.toLowerCase()}`, term]),
+    ).values(),
+  );
+};
 
-  // Ensure at least 1/3 keyword is required when there is no required keyword
-  if (keywords.length && !keywords.some(({ required }) => required)) {
-    [...keywords]
-      .sort((a, b) => b.keyword.length - a.keyword.length)
-      .slice(0, Math.ceil(keywords.length / 3))
-      .forEach((k) => (k.required = true));
-  }
+const escapeLike = (keyword: string) => keyword.replace(/[\\%_]/g, "\\$&");
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  const fullKeyword = keyword.replace(/"/g, "");
+const keywordPattern = ({ text, quoted }: SearchKeyword) => {
+  // ASCII letters and digits form words in release names, including mixed Chinese titles.
+  const start = /^[a-z0-9]/i.test(text) ? "(^|[^a-z0-9])" : "";
+  const end = /[a-z0-9]$/i.test(text) ? "([^a-z0-9]|$)" : "";
+  const parts = quoted ? [text] : text.replace(/^\*+|\*+$/g, "").split(/\*+/);
+  const pattern = parts.map(escapeRegex).join(".*");
 
-  // Ensure full keyword is the first item
-  if (!keywords.some((k) => k.keyword === fullKeyword)) {
-    keywords.unshift({ keyword: fullKeyword, required: false });
-  }
-
-  return keywords;
+  return `${start}${pattern}${end}`;
 };
 
 export async function search(_: any, { queryInput }: any) {
@@ -196,38 +199,38 @@ export async function search(_: any, { queryInput }: any) {
       return no_result;
     }
 
-    // Build SQL conditions and parameters
-    const orderBy = buildOrderBy(queryInput.sortType);
-    const timeFilter = buildTimeFilter(queryInput.filterTime);
-    const sizeFilter = buildSizeFilter(queryInput.filterSize);
-
     const keywords = extractKeywords(queryInput.keyword);
 
-    // Construct the keyword filter condition
-    const requiredKeywords: string[] = [];
-    const optionalKeywords: string[] = [];
-
-    keywords.forEach(({ required }, i) => {
-      const condition = `torrents.name ILIKE $${i + 1}`;
-
-      if (required) {
-        requiredKeywords.push(condition);
-      } else {
-        optionalKeywords.push(condition);
-      }
-    });
-
-    const fullConditions = [...requiredKeywords];
-
-    if (optionalKeywords.length > 0) {
-      optionalKeywords.push("TRUE");
-      fullConditions.push(`(${optionalKeywords.join(" OR ")})`);
+    if (!keywords.length) {
+      return no_result;
     }
 
-    const keywordFilter = fullConditions.join(" AND ");
+    const explicitOrder = buildOrderBy(queryInput.sortType);
+    const timeFilter = buildTimeFilter(queryInput.filterTime);
+    const sizeFilter = buildSizeFilter(queryInput.filterSize);
+    const keywordParams = keywords.map(keywordPattern);
+    const keywordFilter = keywords
+      .map((_, i) => `torrents.name ~* $${i + 1}`)
+      .join(" AND ");
+    const fullKeyword = queryInput.keyword.replace(/["“”]/g, "").trim();
+    const params = [...keywordParams];
+    const primaryOrder = explicitOrder ?? "relevance DESC, created_at DESC";
+    const orderBy = `${primaryOrder}, info_hash`;
+    let relevance = "";
 
-    const keywordsParams = keywords.map(({ keyword }) => `%${keyword}%`);
-    const keywordsPlain = keywords.map(({ keyword }) => keyword);
+    if (!explicitOrder) {
+      const pattern = escapeLike(fullKeyword);
+
+      params.push(pattern, `%${pattern}%`);
+      relevance = `,
+    CASE
+      WHEN torrents.name ILIKE $${params.length - 1} THEN 2
+      WHEN torrents.name ILIKE $${params.length} THEN 1
+      ELSE 0
+    END AS relevance`;
+    }
+
+    params.push(queryInput.limit, queryInput.offset);
 
     // SQL query to fetch filtered torrent data and files information
     const sql = `
@@ -239,16 +242,16 @@ WITH filtered AS (
     torrents.size,         -- 种子大小
     torrents.created_at,   -- 创建时间戳
     torrents.updated_at,   -- 更新时间戳
-    torrents.files_count   -- 种子文件数
+    torrents.files_count${relevance}
   FROM 
     torrents
   WHERE 
     (${keywordFilter})   -- 关键词过滤条件
     ${timeFilter}   -- 时间范围过滤条件
     ${sizeFilter}   -- 大小范围过滤条件
-  ${orderBy ? `ORDER BY ${orderBy}` : ""} -- 排序方式
-  LIMIT $${keywords.length + 1}    -- 返回数量
-  OFFSET $${keywords.length + 2}   -- 分页偏移
+  ORDER BY ${orderBy}
+  LIMIT $${params.length - 1}    -- 返回数量
+  OFFSET $${params.length}       -- 分页偏移
 )
 -- 从过滤后的数据中查询文件信息
 SELECT 
@@ -273,17 +276,12 @@ SELECT
     )
     ELSE NULL   -- 如果 files_count 为空, 则设置为NULL
   END AS files  -- 结果别名设为 'files'
-FROM 
-  filtered;   -- 从过滤后的数据中查询
+FROM
+  filtered
+ORDER BY ${orderBy};
 `;
 
-    const params = [...keywordsParams, queryInput.limit, queryInput.offset];
-
     console.debug("SQL:", sql, params);
-    console.debug(
-      "keywords:",
-      keywords.map((item, i) => ({ _: `$${i + 1}`, ...item })),
-    );
 
     const queryArr = [query(sql, params)];
 
@@ -300,9 +298,7 @@ FROM (
     ${sizeFilter}
 ) AS limited_total;
         `;
-      const countParams = [...keywordsParams];
-
-      queryArr.push(query(countSql, countParams));
+      queryArr.push(query(countSql, keywordParams));
     } else {
       queryArr.push(Promise.resolve({ rows: [{ total: 0 }] }) as any);
     }
@@ -318,7 +314,18 @@ FROM (
       queryInput.withTotalCount &&
       queryInput.offset + queryInput.limit < total_count;
 
-    return { keywords: keywordsPlain, torrents, total_count, has_more };
+    const highlightKeywords = Array.from(
+      new Set(
+        [
+          fullKeyword,
+          ...keywords.flatMap(({ text, quoted }) =>
+            quoted ? [text] : text.split(/\*+/),
+          ),
+        ].filter(Boolean),
+      ),
+    );
+
+    return { keywords: highlightKeywords, torrents, total_count, has_more };
   } catch (error) {
     console.error("Error in search resolver:", error);
     throw new Error("Failed to execute search query");

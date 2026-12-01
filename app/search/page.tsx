@@ -33,9 +33,6 @@ type SearchRequestType = {
   filterSize?: string;
 };
 
-let cachedSearchOption: SearchParams | null = null;
-let totalCount = 0;
-
 // Fetch data from the API based on search parameters
 async function fetchData({
   keyword,
@@ -55,41 +52,9 @@ async function fetchData({
   if (filterTime) params.set("filterTime", filterTime);
   if (filterSize) params.set("filterSize", filterSize);
 
-  // Check if it is a new search
-  const isNewSearch =
-    !cachedSearchOption ||
-    keyword !== cachedSearchOption.keyword ||
-    filterTime !== cachedSearchOption.filterTime ||
-    filterSize !== cachedSearchOption.filterSize;
-
-  if (isNewSearch) {
-    cachedSearchOption = null; // Reset cachedSearchOption for new search
-  } else {
-    params.set("withTotalCount", "0");
-  }
-
-  try {
-    const resp = await apiFetch(`/api/search?${params.toString()}`, {
-      next: { revalidate: 60 * 60 * 6 }, // cache for 6 hours
-    });
-
-    if (isNewSearch) {
-      totalCount = resp.data.total_count;
-    }
-    cachedSearchOption = {
-      keyword,
-      sortType,
-      filterTime,
-      filterSize,
-      p: cachedSearchOption?.p,
-    };
-
-    return resp;
-  } catch (error: any) {
-    console.error(error);
-
-    throw error;
-  }
+  return apiFetch(`/api/search?${params.toString()}`, {
+    next: { revalidate: 60 * 60 * 6 }, // cache for 6 hours
+  });
 }
 
 // Generate metadata for the search page
@@ -107,12 +72,13 @@ export async function generateMetadata({
 
 // Get search options from the search parameters
 function getSearchOption(searchParams: SearchParams) {
-  const isNewSearch =
-    !cachedSearchOption || searchParams.keyword !== cachedSearchOption.keyword;
+  const page = Number(searchParams.p);
 
   return {
     keyword: searchParams.keyword,
-    p: Math.min(isNewSearch ? 1 : searchParams.p || 1, SEARCH_PAGE_MAX),
+    p: Number.isInteger(page)
+      ? Math.max(1, Math.min(page, SEARCH_PAGE_MAX))
+      : 1,
     ps: searchParams.ps || SEARCH_PAGE_SIZE,
     sortType: searchParams.sortType || DEFAULT_SORT_TYPE,
     filterTime: searchParams.filterTime || DEFAULT_FILTER_TIME,
@@ -156,7 +122,7 @@ export default async function SearchPage({
         keywords={data.keywords}
         resultList={data.torrents}
         searchOption={searchOption}
-        total_count={totalCount}
+        total_count={data.total_count}
       />
     </div>
   );
