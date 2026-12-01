@@ -10,6 +10,7 @@ services:
     environment:
       - POSTGRES_DB_URL=postgres://postgres:postgres@postgres:5432/bitmagnet
       - "SITE_NAME=${SITE_NAME:-Bitmagnet Next Web}"
+      - "ADS_CONFIG=${ADS_CONFIG:-}"
       # - POSTGRES_HOST=postgres
       # - POSTGRES_PASSWORD=postgres
     depends_on:

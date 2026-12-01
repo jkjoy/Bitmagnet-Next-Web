@@ -22,6 +22,18 @@ Set `SITE_NAME="My Magnet Search"` in the `.env` file next to the Compose file, 
 
 GitHub Actions is configured to publish `ghcr.io/jkjoy/bitmagnet-next-web:latest` on pushes to `main`. Version tags such as `v1.0.0` publish an image with the same tag. The image supports Linux amd64 and arm64. To update an existing deployment, run `docker compose pull bitmagnet-next-web` followed by `docker compose up -d`.
 
+### Advertising
+
+Set `ADS_CONFIG` in the `.env` file next to the Compose file. Use a single line of JSON wrapped in single quotes.
+
+```dotenv
+ADS_CONFIG='{"home":{"title":"Home sponsor","url":"https://example.com/home","description":"Visit our sponsor","imageUrl":"https://example.com/banner.png"},"search":{"title":"Search sponsor","url":"https://example.com/search"},"detail":{"title":"Detail sponsor","url":"https://example.com/detail","enabled":false}}'
+```
+
+Use `home` below the home search box, `search` above the search results, and `detail` above the torrent details. Each placement requires `title` and `url`. The `description` and `imageUrl` fields are optional. Use HTTP(S) URLs. Remove a placement or set its `enabled` to `false` to hide it. Leave `ADS_CONFIG` empty to hide all ads.
+
+Apply the configuration with `docker compose up -d bitmagnet-next-web`. For `docker run`, add `-e 'ADS_CONFIG={"home":{"title":"Home sponsor","url":"https://example.com/home"}}'` to the container command.
+
 ### Running with docker run
 
 If not using Docker Compose, you can run each container separately using the following commands:

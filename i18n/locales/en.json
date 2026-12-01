@@ -6,6 +6,10 @@
     "DATE_FORMAT_TIME": "HH:mm:ss",
     "DEMO_MODE_TIPS": "This website is running in demo mode"
   },
+  "Ads": {
+    "label": "Ad",
+    "linkLabel": "Ad: {title} (opens in a new tab)"
+  },
   "Stats": {
     "unavailable": "Statistics are temporarily unavailable.",
     "title": "Statistics",

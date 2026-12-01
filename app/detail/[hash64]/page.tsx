@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { base64ToHex, getLinkInfoFromWhatsLink } from "@/utils";
 import apiFetch from "@/utils/api";
 import { DetailContent } from "@/components/DetailContent";
+import { AdSlot } from "@/components/AdSlot";
 
 // Function to fetch torrent data based on the hash
 async function fetchData(hash64: string) {
@@ -46,6 +47,7 @@ export default async function Detail({
 
   return (
     <>
+      <AdSlot placement="detail" />
       <DetailContent data={data} linkInfo={linkInfo} />
     </>
   );

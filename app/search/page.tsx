@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@nextui-org/react";
 
 import { SearchInput } from "@/components/SearchInput";
+import { AdSlot } from "@/components/AdSlot";
 import SearchResultsList from "@/components/SearchResultsList";
 import apiFetch from "@/utils/api";
 import { MagnetIcon } from "@/components/icons";
@@ -117,6 +118,7 @@ export default async function SearchPage({
         </Link>
         <SearchInput defaultValue={searchOption.keyword} />
       </div>
+      <AdSlot className="mb-4" placement="search" />
       <SearchResultsList
         cost_time={cost_time}
         keywords={data.keywords}

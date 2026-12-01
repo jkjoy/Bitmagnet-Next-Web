@@ -2,6 +2,7 @@ import { HomeLogo } from "@/components/HomeLogo";
 import { SearchInput } from "@/components/SearchInput";
 import { ToggleTheme, SwitchLanguage } from "@/components/FloatTool";
 import { Stats } from "@/components/Stats";
+import { AdSlot } from "@/components/AdSlot";
 import { siteConfig } from "@/config/site";
 
 export default function Home() {
@@ -9,6 +10,7 @@ export default function Home() {
     <section className="flex flex-col items-center justify-center gap-4 w-4/5 md:w-3/5 h-full mx-auto pb-24 md:pb-20">
       <HomeLogo name={siteConfig.name} />
       <SearchInput />
+      <AdSlot placement="home" />
       <div className="fixed bottom-4 right-4 invisible md:visible">
         <Stats />
       </div>

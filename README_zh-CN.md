@@ -22,6 +22,18 @@
 
 GitHub Actions 配置为在推送到 `main` 后发布 `ghcr.io/jkjoy/bitmagnet-next-web:latest`。推送 `v1.0.0` 这类版本标签会发布同名镜像标签。镜像支持 Linux amd64 和 arm64。更新现有部署时，先运行 `docker compose pull bitmagnet-next-web`，再运行 `docker compose up -d`。
 
+#### 广告位配置
+
+在 Compose 文件同目录的 `.env` 中设置 `ADS_CONFIG`。将 JSON 写在一行，并用单引号括住。
+
+```dotenv
+ADS_CONFIG='{"home":{"title":"首页赞助商","url":"https://example.com/home","description":"访问赞助商网站","imageUrl":"https://example.com/banner.png"},"search":{"title":"搜索页赞助商","url":"https://example.com/search"},"detail":{"title":"详情页赞助商","url":"https://example.com/detail","enabled":false}}'
+```
+
+`home` 位于首页搜索框下方，`search` 位于搜索结果上方，`detail` 位于资源详情上方。每个广告位必填 `title`（标题）和 `url`（跳转链接），可选 `description`（说明）和 `imageUrl`（图片链接）。链接使用 HTTP(S)。删掉单个广告位或设置其 `enabled` 为 `false` 即可隐藏。留空 `ADS_CONFIG` 会隐藏所有广告位。
+
+保存后运行 `docker compose up -d bitmagnet-next-web`。如果使用 `docker run`，在启动命令中加入 `-e 'ADS_CONFIG={"home":{"title":"首页赞助商","url":"https://example.com/home"}}'`。
+
 #### 使用 docker run 运行
 
 如果不使用 Docker Compose，可以使用以下命令分别运行各个容器：

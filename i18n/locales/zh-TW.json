@@ -6,6 +6,10 @@
     "DATE_FORMAT_TIME": "HH:mm:ss",
     "DEMO_MODE_TIPS": "這個網站正在演示模式下運行"
   },
+  "Ads": {
+    "label": "廣告",
+    "linkLabel": "廣告：{title}（在新分頁開啟）"
+  },
   "Stats": {
     "unavailable": "統計資訊暫時無法使用。",
     "title": "統計資訊",
