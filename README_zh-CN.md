@@ -20,7 +20,7 @@
 
 在 Compose 文件所在目录的 `.env` 中设置 `SITE_NAME="我的磁力搜索"`，再运行 `docker compose up -d` 创建或更新容器。网站名显示在首页和浏览器标签页中。留空时使用 `Bitmagnet Next Web`。
 
-推送到 `main` 后，GitHub Actions 会自动发布 `ghcr.io/jkjoy/bitmagnet-next-web:latest`。推送 `v1.0.0` 这类版本标签会发布同名镜像标签。如果镜像为私有，先登录 GHCR，再拉取镜像。
+GitHub Actions 配置为在推送到 `main` 后发布 `ghcr.io/jkjoy/bitmagnet-next-web:latest`。推送 `v1.0.0` 这类版本标签会发布同名镜像标签。镜像支持 Linux amd64 和 arm64。更新现有部署时，先运行 `docker compose pull bitmagnet-next-web`，再运行 `docker compose up -d`。
 
 #### 使用 docker run 运行
 

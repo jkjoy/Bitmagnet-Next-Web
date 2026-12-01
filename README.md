@@ -20,7 +20,7 @@ The most convenient way to deploy is using Docker Compose. Refer to the [docker-
 
 Set `SITE_NAME="My Magnet Search"` in the `.env` file next to the Compose file, then run `docker compose up -d` to create or update the container. The name appears on the home page and in browser tabs. The default is `Bitmagnet Next Web`.
 
-Pushes to `main` automatically publish `ghcr.io/jkjoy/bitmagnet-next-web:latest`. Version tags such as `v1.0.0` publish an image with the same tag. If the package is private, sign in to GHCR before pulling the image.
+GitHub Actions is configured to publish `ghcr.io/jkjoy/bitmagnet-next-web:latest` on pushes to `main`. Version tags such as `v1.0.0` publish an image with the same tag. The image supports Linux amd64 and arm64. To update an existing deployment, run `docker compose pull bitmagnet-next-web` followed by `docker compose up -d`.
 
 ### Running with docker run
 
