@@ -24,13 +24,30 @@ GitHub Actions 配置为在推送到 `main` 后发布 `ghcr.io/jkjoy/bitmagnet-n
 
 #### 广告位配置
 
+##### Google AdSense
+
+在 AdSense 后台创建响应式展示广告单元，把发布商 ID 和各广告单元的数字 ID 写入 Compose 文件同目录的 `.env`。
+
+```dotenv
+ADSENSE_CLIENT=ca-pub-1234567890123456
+ADSENSE_HOME_SLOT=1234567890
+ADSENSE_SEARCH_SLOT=2345678901
+ADSENSE_DETAIL_SLOT=3456789012
+```
+
+留空某个广告单元 ID，该页面就不会加载 AdSense 广告位。同一广告位同时配置了自定义赞助广告时，优先显示自定义广告。使用 Compose 时运行 `docker compose up -d bitmagnet-next-web` 应用配置。用 `docker run` 启动时也可通过 `--env-file` 传入这些变量。
+
+配置发布商 ID 后，网站会输出 Google 验证元标签，并在 `/ads.txt` 提供对应的 Google 授权记录。把站点域名添加到 AdSense 后台，完成验证并申请审核，审核通过后由 Google 投放。 [AdSense 站点设置](https://support.google.com/adsense/answer/7584263?hl=zh-Hans)
+
+##### 自定义赞助广告
+
 在 Compose 文件同目录的 `.env` 中设置 `ADS_CONFIG`。将 JSON 写在一行，并用单引号括住。
 
 ```dotenv
 ADS_CONFIG='{"home":{"title":"首页赞助商","url":"https://example.com/home","description":"访问赞助商网站","imageUrl":"https://example.com/banner.png"},"search":{"title":"搜索页赞助商","url":"https://example.com/search"},"detail":{"title":"详情页赞助商","url":"https://example.com/detail","enabled":false}}'
 ```
 
-`home` 位于首页搜索框下方，`search` 位于搜索结果上方，`detail` 位于资源详情上方。每个广告位必填 `title`（标题）和 `url`（跳转链接），可选 `description`（说明）和 `imageUrl`（图片链接）。链接使用 HTTP(S)。删掉单个广告位或设置其 `enabled` 为 `false` 即可隐藏。留空 `ADS_CONFIG` 会隐藏所有广告位。
+`home` 位于首页搜索框下方，`search` 位于搜索结果上方，`detail` 位于资源详情上方。每个广告位必填 `title`（标题）和 `url`（跳转链接），可选 `description`（说明）和 `imageUrl`（图片链接）。链接使用 HTTP(S)。从 `ADS_CONFIG` 删掉某个广告位，或把它的 `enabled` 设为 `false`，即可关闭该广告位的自定义赞助广告。
 
 保存后运行 `docker compose up -d bitmagnet-next-web`。如果使用 `docker run`，在启动命令中加入 `-e 'ADS_CONFIG={"home":{"title":"首页赞助商","url":"https://example.com/home"}}'`。
 

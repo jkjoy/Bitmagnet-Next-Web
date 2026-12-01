@@ -24,13 +24,30 @@ GitHub Actions is configured to publish `ghcr.io/jkjoy/bitmagnet-next-web:latest
 
 ### Advertising
 
+#### Google AdSense
+
+Create responsive Display ad units in AdSense and copy the publisher ID and the numeric ad unit IDs into the `.env` file next to `docker-compose.yml`.
+
+```dotenv
+ADSENSE_CLIENT=ca-pub-1234567890123456
+ADSENSE_HOME_SLOT=1234567890
+ADSENSE_SEARCH_SLOT=2345678901
+ADSENSE_DETAIL_SLOT=3456789012
+```
+
+Leave a slot ID empty to skip AdSense on that page. A configured custom sponsor takes priority in the same placement. These variables also work with `docker run --env-file`. To apply them with Compose, run `docker compose up -d bitmagnet-next-web`.
+
+Set the publisher ID before requesting a site review. The app adds the Google verification meta tag and serves the publisher's Google entry at `/ads.txt`. Add your domain in AdSense and verify it there. Google starts serving ads after the site is approved. [AdSense site setup](https://support.google.com/adsense/answer/7584263?hl=en)
+
+#### Custom sponsor ads
+
 Set `ADS_CONFIG` in the `.env` file next to the Compose file. Use a single line of JSON wrapped in single quotes.
 
 ```dotenv
 ADS_CONFIG='{"home":{"title":"Home sponsor","url":"https://example.com/home","description":"Visit our sponsor","imageUrl":"https://example.com/banner.png"},"search":{"title":"Search sponsor","url":"https://example.com/search"},"detail":{"title":"Detail sponsor","url":"https://example.com/detail","enabled":false}}'
 ```
 
-Use `home` below the home search box, `search` above the search results, and `detail` above the torrent details. Each placement requires `title` and `url`. The `description` and `imageUrl` fields are optional. Use HTTP(S) URLs. Remove a placement or set its `enabled` to `false` to hide it. Leave `ADS_CONFIG` empty to hide all ads.
+Use `home` below the home search box, `search` above the search results, and `detail` above the torrent details. Each placement requires `title` and `url`. The `description` and `imageUrl` fields are optional. Use HTTP(S) URLs. Remove a placement from `ADS_CONFIG` or set its `enabled` to `false` to disable its custom sponsor.
 
 Apply the configuration with `docker compose up -d bitmagnet-next-web`. For `docker run`, add `-e 'ADS_CONFIG={"home":{"title":"Home sponsor","url":"https://example.com/home"}}'` to the container command.
 

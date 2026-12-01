@@ -7,12 +7,14 @@ import clsx from "clsx";
 import { Providers } from "./providers";
 
 import { siteConfig } from "@/config/site";
+import { getAdSenseClient } from "@/config/adsense";
 import { fontSans, fontNoto, fontMono } from "@/config/fonts";
 import { DemoMode } from "@/components/DemoMode";
 import { BgEffect } from "@/components/BgEffect";
 
 export function generateMetadata(): Metadata {
   const { name, description } = siteConfig;
+  const adSenseClient = getAdSenseClient();
 
   return {
     title: {
@@ -20,6 +22,9 @@ export function generateMetadata(): Metadata {
       template: `%s - ${name}`,
     },
     description,
+    other: adSenseClient
+      ? { "google-adsense-account": adSenseClient }
+      : undefined,
     icons: {
       icon: "/favicon.ico",
     },

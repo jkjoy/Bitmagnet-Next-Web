@@ -2,7 +2,8 @@ import clsx from "clsx";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
-type AdPlacement = "home" | "search" | "detail";
+import { AdSenseUnit } from "@/components/AdSenseUnit";
+import { AdPlacement, getAdSenseClient, getAdSenseSlot } from "@/config/adsense";
 
 const webUrl = z.string().trim().url().regex(/^https?:\/\//i);
 const adSchema = z.object({
@@ -36,10 +37,30 @@ export async function AdSlot({
   className?: string;
 }) {
   const ad = getAd(placement);
+  const client = getAdSenseClient();
+  const slot = getAdSenseSlot(placement);
 
-  if (!ad) return null;
+  if (!ad && (!client || !slot)) return null;
 
   const t = await getTranslations("Ads");
+
+  if (!ad && client && slot) {
+    return (
+      <aside
+        className={clsx(
+          "w-full min-w-0 has-[ins[data-ad-status=unfilled]]:hidden",
+          className,
+        )}
+      >
+        <span className="mb-1 block text-xs text-foreground-600">
+          {t("advertisements")}
+        </span>
+        <AdSenseUnit key={`${client}:${slot}`} client={client} slot={slot} />
+      </aside>
+    );
+  }
+
+  if (!ad) return null;
 
   return (
     <aside className={clsx("w-full min-w-0", className)}>

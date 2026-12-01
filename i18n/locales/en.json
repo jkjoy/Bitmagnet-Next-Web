@@ -7,6 +7,7 @@
     "DEMO_MODE_TIPS": "This website is running in demo mode"
   },
   "Ads": {
+    "advertisements": "Advertisements",
     "label": "Ad",
     "linkLabel": "Ad: {title} (opens in a new tab)"
   },

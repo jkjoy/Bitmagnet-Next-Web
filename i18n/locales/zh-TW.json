@@ -7,6 +7,7 @@
     "DEMO_MODE_TIPS": "這個網站正在演示模式下運行"
   },
   "Ads": {
+    "advertisements": "廣告",
     "label": "廣告",
     "linkLabel": "廣告：{title}（在新分頁開啟）"
   },

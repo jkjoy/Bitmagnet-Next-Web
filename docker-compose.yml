@@ -11,6 +11,10 @@ services:
       - POSTGRES_DB_URL=postgres://postgres:postgres@postgres:5432/bitmagnet
       - "SITE_NAME=${SITE_NAME:-Bitmagnet Next Web}"
       - "ADS_CONFIG=${ADS_CONFIG:-}"
+      - "ADSENSE_CLIENT=${ADSENSE_CLIENT:-}"
+      - "ADSENSE_HOME_SLOT=${ADSENSE_HOME_SLOT:-}"
+      - "ADSENSE_SEARCH_SLOT=${ADSENSE_SEARCH_SLOT:-}"
+      - "ADSENSE_DETAIL_SLOT=${ADSENSE_DETAIL_SLOT:-}"
       # - POSTGRES_HOST=postgres
       # - POSTGRES_PASSWORD=postgres
     depends_on:
